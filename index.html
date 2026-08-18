@@ -1,0 +1,1017 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>深港5日智能行程 / 深セン・香港スマート旅程</title>
+  <style>
+    :root {
+      --bg: #f2f5fb;
+      --card: #ffffff;
+      --line: #e5ebf5;
+      --text: #1f2d3d;
+      --muted: #66758d;
+      --primary: #3968ff;
+      --primary-deep: #1e46d9;
+      --green: #19b38a;
+      --red: #eb5757;
+      --soft: #eef3ff;
+      --shadow: 0 12px 30px rgba(33,55,99,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(180deg, #edf3ff 0%, #f7f8fc 15%, #f3f6fb 100%);
+      color: var(--text);
+      padding: 0 0 32px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: 14px 16px 0;
+      background: linear-gradient(180deg, rgba(237,243,255,0.96), rgba(237,243,255,0.63) 75%, rgba(237,243,255,0));
+      backdrop-filter: blur(8px);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.72);
+      border: 1px solid rgba(255,255,255,0.7);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 26px rgba(36,68,148,0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), #6a8cff);
+      color: white;
+      box-shadow: 0 12px 22px rgba(57,104,255,0.28);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: #edf3ff;
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      border: 1px solid var(--line);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: white;
+      color: var(--primary);
+      box-shadow: 0 4px 10px rgba(57,104,255,0.15);
+    }
+
+    .hero {
+      position: relative;
+      margin: 10px 16px 18px;
+      background: url('https://images.unsplash.com/photo-1507941097613-9f2157b69235?q=80&w=800&auto=format&fit=crop') center/cover no-repeat;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      min-height: 180px;
+      padding: 18px 18px 16px;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17,36,75,0.5), rgba(17,36,75,0.8));
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(255,255,255,0.12);
+      color: rgba(255,255,255,0.9);
+      border: 1px solid rgba(255,255,255,0.18);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 1.2;
+      color: white;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.86);
+      font-size: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 16px 18px;
+    }
+
+    .stat-card {
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 16px;
+      padding: 12px 10px;
+      box-shadow: 0 10px 20px rgba(22,42,84,0.06);
+      text-align: center;
+    }
+
+    .stat-card .label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card .value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-card .small {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .module-wrap {
+      margin: 0 16px 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .module-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: 0 10px 20px rgba(26,46,83,0.04);
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .module-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .module-badge {
+      padding: 5px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: var(--soft);
+      color: var(--primary);
+    }
+
+    .weather-temp {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .weather-meta {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .forecast-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .forecast {
+      background: #f7f9ff;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .forecast .day {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .forecast .icon {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .forecast .temp {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .budget-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .budget-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 12px;
+    }
+
+    .budget-row:last-child { border-bottom: none; }
+
+    .budget-row strong {
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .map-box {
+      margin-top: 10px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #edf4ff, #f7f8ff);
+      border: 1px solid var(--line);
+      padding: 12px;
+    }
+
+    .map-pin {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .pin-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 0 5px rgba(235,87,87,0.15);
+    }
+
+    .map-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--primary), #5d8bff);
+      color: white;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      width: 100%;
+      box-shadow: 0 12px 20px rgba(57,104,255,0.2);
+    }
+
+    .alert-card {
+      margin: 0 16px 18px;
+      background: #fff7f7;
+      border: 1px solid #ffe0df;
+      border-left: 4px solid var(--red);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 10px 18px rgba(235,87,87,0.06);
+    }
+
+    .alert-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #c94040;
+      margin-bottom: 10px;
+    }
+
+    .alert-list {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .alert-list li::before {
+      content: "•";
+      color: var(--red);
+      font-weight: 800;
+      margin-right: 8px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 16px 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .section-title span:last-child {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .selector-row {
+      margin: 0 16px 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .city-btn, .date-btn {
+      border: none;
+      cursor: pointer;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+
+    .city-btn.active, .date-btn.active {
+      background: #edf3ff;
+      color: #1e46d9;
+    }
+
+    .city-btn {
+      background: #f3f6fb;
+      color: #47576d;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .date-btn {
+      background: #f3f6fb;
+      color: #47576d;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .timeline {
+      margin: 0 16px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .day-card {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 14px 14px;
+      box-shadow: 0 10px 20px rgba(17,31,62,0.04);
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .day-tag {
+      display: inline-flex;
+      align-items: center;
+      background: #edf3ff;
+      color: var(--primary-deep);
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .day-date {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cover-img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .item {
+      display: flex;
+      gap: 10px;
+      position: relative;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+      margin-bottom: 0;
+    }
+
+    .time {
+      width: 48px;
+      flex-shrink: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      font-weight: 800;
+      color: var(--muted);
+      padding-top: 2px;
+    }
+
+    .content {
+      flex: 1;
+      padding-left: 10px;
+      border-left: 2px solid var(--line);
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .jp-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .desc {
+      font-size: 12px;
+      color: #47576d;
+      line-height: 1.7;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px;
+      border: 1px solid #eff3f8;
+    }
+
+    .nav-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      background: linear-gradient(135deg, var(--primary), #5f8cff);
+      color: white;
+      text-decoration: none;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 8px 14px rgba(57,104,255,0.18);
+    }
+
+    .nav-btn.secondary {
+      background: linear-gradient(135deg, #eef2ff, #e8f2ff);
+      color: var(--primary-deep);
+      box-shadow: none;
+    }
+
+    .footnote {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 20px;
+    }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 12px 14px;
+      background: rgba(255,255,255,0.9);
+      border-top: 1px solid #e8edf7;
+      backdrop-filter: blur(10px);
+      margin-top: 20px;
+      box-shadow: 0 -8px 20px rgba(38,60,112,0.06);
+    }
+
+    .tab-link {
+      flex: 1;
+      text-align: center;
+      color: #47576d;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .tab-link.active {
+      color: #1e46d9;
+    }
+
+    @media (max-width: 380px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .module-wrap { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark">✈</div>
+          <div data-i18n="brand">深港 5 日</div>
+        </div>
+        <div class="lang-toggle" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="zh" type="button">中文</button>
+          <button class="lang-btn" data-lang="ja" type="button">日本語</button>
+        </div>
+      </div>
+    </div>
+
+    <header class="hero">
+      <div class="hero-content">
+        <div class="eyebrow" data-i18n="heroBadge">智能出行手册</div>
+        <h1 data-i18n="title">深港5日智能漫游行程</h1>
+        <div class="subtitle" data-i18n="subtitle">深セン・香港 5日間スマート旅程 (8/19 - 8/23)</div>
+      </div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label" data-i18n="daysLabel">总天数</div>
+        <div class="value">5</div>
+        <div class="small" data-i18n="daysSub">Days</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" data-i18n="flightLabel">航线</div>
+        <div class="value">2</div>
+        <div class="small" data-i18n="flightSub">segments</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" data-i18n="budgetLabel">预算</div>
+        <div class="value">¥7.2k</div>
+        <div class="small" data-i18n="budgetSub">估算</div>
+      </div>
+    </div>
+
+    <div class="module-wrap">
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-title" data-i18n="weatherTitle">天气</div>
+          <div class="module-badge" data-i18n="weatherBadge">实时</div>
+        </div>
+        <div class="weather-temp">31°C</div>
+        <div class="weather-meta" data-i18n="weatherMeta">深圳：高温多雨 · 香港：湿热偏晴</div>
+        <div class="forecast-list">
+          <div class="forecast"><div class="day">Tue</div><div class="icon">⛅</div><div class="temp">31°</div></div>
+          <div class="forecast"><div class="day">Wed</div><div class="icon">🌧</div><div class="temp">29°</div></div>
+          <div class="forecast"><div class="day">Thu</div><div class="icon">🌤</div><div class="temp">30°</div></div>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <div class="module-header">
+          <div class="module-title" data-i18n="budgetTitle">预算统计</div>
+          <div class="module-badge" data-i18n="budgetBadge">结余</div>
+        </div>
+        <div class="budget-list">
+          <div class="budget-row"><span data-i18n="budgetFlight">机票/交通</span> <strong>¥2,400</strong></div>
+          <div class="budget-row"><span data-i18n="budgetHotel">酒店</span> <strong>¥1,680</strong></div>
+          <div class="budget-row"><span data-i18n="budgetFood">餐饮</span> <strong>¥1,120</strong></div>
+          <div class="budget-row"><span data-i18n="budgetTotal">总计</span> <strong>¥5,200</strong></div>
+        </div>
+      </div>
+
+      <div class="module-card" style="grid-column: 1 / -1;">
+        <div class="module-header">
+          <div class="module-title" data-i18n="mapTitle">地图定位</div>
+          <div class="module-badge" data-i18n="mapBadge">实用</div>
+        </div>
+        <div class="map-box">
+          <div class="map-pin"><span class="pin-dot"></span><span data-i18n="mapPin">深圳湾区 / 深港跨境 / 灣仔</span></div>
+          <a class="map-cta" href="https://www.google.com/maps/search/?api=1&query=深圳亚朵酒店" target="_blank" rel="noreferrer" data-i18n="mapCta">打开地图导航</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert-card">
+      <div class="alert-head">⚠️ <span data-i18n="alertTitle">行前必读：出入境与海关须知</span></div>
+      <ul class="alert-list">
+        <li><strong data-i18n="alertBaggageTitle">托运行李</strong>：<span data-i18n="alertBaggage">去程 23kg，回程 20kg；充电宝与锂电池必须随身携带，不能托运。</span></li>
+        <li><strong data-i18n="alertPassportTitle">证件</strong>：<span data-i18n="alertPassport">护照有效期至少 6 个月，回日本前建议完成 Visit Japan Web。</span></li>
+        <li><strong data-i18n="alertCustomsTitle">海关</strong>：<span data-i18n="alertCustoms">香港严格禁止电子烟与加热烟草产品入境，现金超 12 万港币需申报。</span></li>
+      </ul>
+    </div>
+
+    <div class="section-title">
+      <span data-i18n="itineraryTitle">每日行程</span>
+      <span data-i18n="itineraryHint">App Guide</span>
+    </div>
+
+    <div class="selector-row">
+      <div>
+        <div style="font-size:11px; color:#66758d; font-weight:700; margin-bottom:8px;" data-i18n="cityPickerLabel">切换城市</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="city-btn active" type="button" data-city="shenzhen">深圳</button>
+          <button class="city-btn" type="button" data-city="hongkong">香港</button>
+          <button class="city-btn" type="button" data-city="narita">成田</button>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:#66758d; font-weight:700; margin-bottom:8px;" data-i18n="datePickerLabel">切换日期</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="date-btn active" type="button" data-day="1">8/19</button>
+          <button class="date-btn" type="button" data-day="2">8/20</button>
+          <button class="date-btn" type="button" data-day="3">8/21</button>
+          <button class="date-btn" type="button" data-day="4">8/22</button>
+          <button class="date-btn" type="button" data-day="5">8/23</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="timeline">
+      <div class="day-card" data-day="1" data-city="shenzhen">
+        <div class="day-header">
+          <div class="day-tag" data-i18n="day1Tag">DAY 1</div>
+          <div class="day-date">8/19</div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1582234372722-50d7ccc30ebd?q=80&w=800&auto=format&fit=crop" class="cover-img" alt="Shenzhen city" />
+        <div class="item">
+          <div class="time">13:30</div>
+          <div class="content">
+            <div class="title" data-i18n="day1Title1">抵达香港机场转乘过境</div>
+            <div class="jp-sub" data-i18n="day1Sub1">香港空港到着・越境移動</div>
+            <div class="desc" data-i18n="day1Desc1">搭乘香港航空 HX607 抵港，换乘跨境巴士或商务车直达深圳市区，免除搬运行李的劳累。</div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="time">16:00</div>
+          <div class="content">
+            <div class="title" data-i18n="day1Title2">办理入住：深圳亚朵酒店</div>
+            <div class="desc" data-i18n="day1Desc2">在冷气充足的房间休整，避开下午最热时段。</div>
+            <div class="nav-row">
+              <a href="https://ditu.amap.com/search?query=深圳亚朵酒店" class="nav-btn" target="_blank" rel="noreferrer" data-i18n="navHotel">导航至酒店</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=深圳亚朵酒店" class="nav-btn secondary" target="_blank" rel="noreferrer">Google Maps</a>
+            </div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="time">17:30</div>
+          <div class="content">
+            <div class="title" data-i18n="day1Title3">水贝珠宝 & 华强北数码</div>
+            <div class="desc" data-i18n="day1Desc3">室内探店：水贝是亚洲最大黄金珠宝批发中心；随后前往华强北感受全球最前沿极客数码。</div>
+            <div class="nav-row">
+              <a href="https://ditu.amap.com/search?query=深圳水贝国际珠宝交易中心" class="nav-btn secondary" target="_blank" rel="noreferrer">🧭 水贝</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=深圳水贝国际珠宝交易中心" class="nav-btn secondary" target="_blank" rel="noreferrer">Google</a>
+              <a href="https://ditu.amap.com/search?query=深圳华强北" class="nav-btn secondary" target="_blank" rel="noreferrer">🧭 华强北</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card" data-day="2" data-city="shenzhen">
+        <div class="day-header">
+          <div class="day-tag" data-i18n="day2Tag">DAY 2</div>
+          <div class="day-date">8/20</div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1605540436563-5bca919ae766?q=80&w=800&auto=format&fit=crop" class="cover-img" alt="Skiing" />
+        <div class="item">
+          <div class="time">10:30</div>
+          <div class="content">
+            <div class="title" data-i18n="day2Title1">超大室内滑雪体验</div>
+            <div class="desc" data-i18n="day2Desc1">全天恒温避暑，门票已免费包含雪服、雪鞋和单双板，直接免带装备无脑畅滑。</div>
+            <div class="nav-row">
+              <a href="https://ditu.amap.com/search?query=深圳世界之窗阿尔卑斯冰雪世界" class="nav-btn" target="_blank" rel="noreferrer" data-i18n="navSki">导航至滑雪场</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=深圳世界之窗阿尔卑斯冰雪世界" class="nav-btn secondary" target="_blank" rel="noreferrer">Google Maps</a>
+            </div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="time">18:30</div>
+          <div class="content">
+            <div class="title" data-i18n="day2Title2">晚餐：蜀大侠川渝火锅</div>
+            <div class="desc" data-i18n="day2Desc2">高温多雨的天气，最适合吃一顿正宗的牛油麻辣火锅，痛快出汗祛湿气。</div>
+            <div class="nav-row">
+              <a href="https://ditu.amap.com/search?query=深圳蜀大侠火锅" class="nav-btn secondary" target="_blank" rel="noreferrer">🧭 蜀大侠</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card" data-day="3" data-city="shenzhen">
+        <div class="day-header">
+          <div class="day-tag" data-i18n="day3Tag">DAY 3</div>
+          <div class="day-date">8/21</div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1518005020951-eccb494ad742?q=80&w=800&auto=format&fit=crop" class="cover-img" alt="Cyberpunk tech" />
+        <div class="item">
+          <div class="time">11:00</div>
+          <div class="content">
+            <div class="title" data-i18n="day3Title1">打卡“深圳之眼”</div>
+            <div class="desc" data-i18n="day3Desc1">岗厦北地铁站未来感十足的光影穹顶，极具赛博朋克科幻感，非常适合拍照。</div>
+            <div class="nav-row">
+              <a href="https://ditu.amap.com/search?query=深圳岗厦北地铁站" class="nav-btn secondary" target="_blank" rel="noreferrer">🧭 岗厦北</a>
+            </div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="time">12:30</div>
+          <div class="content">
+            <div class="title" data-i18n="day3Title2">体验无人机外卖配送</div>
+            <div class="desc" data-i18n="day3Desc2">前往深圳图书馆附近，用手机尝试下单，亲眼见证黑科技送餐到柜的奇妙体验。</div>
+            <div class="nav-row">
+              <a href="https://ditu.amap.com/search?query=深圳图书馆" class="nav-btn secondary" target="_blank" rel="noreferrer">🧭 深圳图书馆</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card" data-day="4" data-city="hongkong">
+        <div class="day-header">
+          <div class="day-tag" data-i18n="day4Tag">DAY 4</div>
+          <div class="day-date">8/22</div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1523170335258-f5ed11844a49?q=80&w=800&auto=format&fit=crop" class="cover-img" alt="Luxury watch" />
+        <div class="item">
+          <div class="time">10:30</div>
+          <div class="content">
+            <div class="title" data-i18n="day4Title1">入住：香港合和酒店（预计）</div>
+            <div class="desc" data-i18n="day4Desc1">抵达湾仔的合和酒店办理入住或寄存行李，轻装上阵。</div>
+            <div class="nav-row">
+              <a href="https://www.google.com/maps/search/?api=1&query=Hong+Kong+Wan+Chai+Hopewell+Centre" class="nav-btn" target="_blank" rel="noreferrer">Google Maps</a>
+              <a href="https://www.google.com/maps/search/?api=1&query=香港湾仔合和中心" class="nav-btn secondary" target="_blank" rel="noreferrer">中文定位</a>
+            </div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="time">13:00</div>
+          <div class="content">
+            <div class="title" data-i18n="day4Title2">劳力士无预约选购</div>
+            <div class="desc" data-i18n="day4Desc2">劳力士现已放开预约制。前往中环怡和大厦劳力士专柜，随心选购心仪表款。</div>
+            <div class="nav-row">
+              <a href="https://www.google.com/maps/search/?api=1&query=Rolex+Hong+Kong+Central+Pedder+Building" class="nav-btn" target="_blank" rel="noreferrer">Rolex 直达</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="day-card" data-day="5" data-city="narita">
+        <div class="day-header">
+          <div class="day-tag" data-i18n="day5Tag">DAY 5</div>
+          <div class="day-date">8/23</div>
+        </div>
+        <img src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=800&auto=format&fit=crop" class="cover-img" alt="Airport" />
+        <div class="item">
+          <div class="time">11:55</div>
+          <div class="content">
+            <div class="title" data-i18n="day5Title1">乘机返程（大湾区航空 HB322）</div>
+            <div class="desc" data-i18n="day5Desc1">11:55 HKG T2 起飞，17:25 抵达成田 T2，含 20kg 免费托运。</div>
+            <div class="nav-row">
+              <a href="https://www.google.com/maps/search/?api=1&query=Hong+Kong+International+Airport+Terminal+2" class="nav-btn" target="_blank" rel="noreferrer">HKG T2</a>
+            </div>
+          </div>
+        </div>
+        <div class="item">
+          <div class="time">18:00</div>
+          <div class="content">
+            <div class="title" data-i18n="day5Title2">成田取车归家</div>
+            <div class="desc" data-i18n="day5Desc2">前往「みんなのパーキング」提取爱车，支付约 9000 日元停车费，满载战利品舒适到家。</div>
+            <div class="nav-row">
+              <a href="https://www.google.com/maps/search/?api=1&query=Narita+Airport+Car+Rental+Mina+No+Parking" class="nav-btn" target="_blank" rel="noreferrer">取车点</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote" data-i18n="footerNote">Travel notes • 适合移动端浏览 • 适用于行前规划</div>
+
+    <nav class="bottom-nav">
+      <a href="#" class="tab-link active" data-target="overview">🏠<br><span>Overview</span></a>
+      <a href="#" class="tab-link" data-target="plan">🗓️<br><span>Plan</span></a>
+      <a href="#" class="tab-link" data-target="map">📍<br><span>Map</span></a>
+      <a href="#" class="tab-link" data-target="cost">💰<br><span>Cost</span></a>
+    </nav>
+  </div>
+
+  <script>
+    const translations = {
+      zh: {
+        brand: '深港 5 日',
+        heroBadge: '智能出行手册',
+        title: '深港5日智能漫游行程',
+        subtitle: '深セン・香港 5日間スマート旅程 (8/19 - 8/23)',
+        daysLabel: '总天数', daysSub: 'Days',
+        flightLabel: '航线', flightSub: 'segments',
+        budgetLabel: '预算', budgetSub: '估算',
+        weatherTitle: '天气', weatherBadge: '实时', weatherMeta: '深圳：高温多雨 · 香港：湿热偏晴',
+        budgetTitle: '预算统计', budgetBadge: '结余',
+        budgetFlight: '机票/交通', budgetHotel: '酒店', budgetFood: '餐饮', budgetTotal: '总计',
+        mapTitle: '地图定位', mapBadge: '实用', mapPin: '深圳湾区 / 深港跨境 / 灣仔', mapCta: '打开地图导航',
+        alertTitle: '行前必读：出入境与海关须知',
+        alertBaggageTitle: '托运行李', alertBaggage: '去程 23kg，回程 20kg；充电宝与锂电池必须随身携带，不能托运。',
+        alertPassportTitle: '证件', alertPassport: '护照有效期至少 6 个月，回日本前建议完成 Visit Japan Web。',
+        alertCustomsTitle: '海关', alertCustoms: '香港严格禁止电子烟与加热烟草产品入境，现金超 12 万港币需申报。',
+        itineraryTitle: '每日行程', itineraryHint: 'App Guide', cityPickerLabel: '切换城市', datePickerLabel: '切换日期',
+        day1Tag: 'DAY 1', day1Title1: '抵达香港机场转乘过境', day1Sub1: '香港空港到着・越境移動', day1Desc1: '搭乘香港航空 HX607 抵港，换乘跨境巴士或商务车直达深圳市区，免除搬运行李的劳累。',
+        day1Title2: '办理入住：深圳亚朵酒店', day1Desc2: '在冷气充足的房间休整，避开下午最热时段。', navHotel: '导航至酒店',
+        day1Title3: '水贝珠宝 & 华强北数码', day1Desc3: '室内探店：水贝是亚洲最大黄金珠宝批发中心；随后前往华强北感受全球最前沿极客数码。',
+        day2Tag: 'DAY 2', day2Title1: '超大室内滑雪体验', day2Desc1: '全天恒温避暑，门票已免费包含雪服、雪鞋和单双板，直接免带装备无脑畅滑。', navSki: '导航至滑雪场',
+        day2Title2: '晚餐：蜀大侠川渝火锅', day2Desc2: '高温多雨的天气，最适合吃一顿正宗的牛油麻辣火锅，痛快出汗祛湿气。',
+        day3Tag: 'DAY 3', day3Title1: '打卡“深圳之眼”', day3Desc1: '岗厦北地铁站未来感十足的光影穹顶，极具赛博朋克科幻感，非常适合拍照。',
+        day3Title2: '体验无人机外卖配送', day3Desc2: '前往深圳图书馆附近，用手机尝试下单，亲眼见证黑科技送餐到柜的奇妙体验。',
+        day4Tag: 'DAY 4', day4Title1: '入住：香港合和酒店（预计）', day4Desc1: '抵达湾仔的合和酒店办理入住或寄存行李，轻装上阵。',
+        day4Title2: '劳力士无预约选购', day4Desc2: '劳力士现已放开预约制。前往中环怡和大厦劳力士专柜，随心选购心仪表款。',
+        day5Tag: 'DAY 5', day5Title1: '乘机返程（大湾区航空 HB322）', day5Desc1: '11:55 HKG T2 起飞，17:25 抵达成田 T2，含 20kg 免费托运。',
+        day5Title2: '成田取车归家', day5Desc2: '前往「みんなのパーキング」提取爱车，支付约 9000 日元停车费，满载战利品舒适到家。',
+        footerNote: 'Travel notes • 适合移动端浏览 • 适用于行前规划'
+      },
+      ja: {
+        brand: '深港 5 日', heroBadge: 'スマート旅行手帳', title: '深港5日スマート旅程', subtitle: '深セン・香港 5日間スマート旅程 (8/19 - 8/23)',
+        daysLabel: '日数', daysSub: '日', flightLabel: '便数', flightSub: '便', budgetLabel: '予算', budgetSub: '目安',
+        weatherTitle: '天気', weatherBadge: '現在', weatherMeta: '深圳：高温多雨・香港：蒸し暑く晴れが多い',
+        budgetTitle: '予算内訳', budgetBadge: '残高', budgetFlight: '航空券/交通', budgetHotel: '宿泊', budgetFood: '食事', budgetTotal: '合計',
+        mapTitle: '地図位置', mapBadge: '便利', mapPin: '深圳湾区 / 深港国境 / 灣仔', mapCta: '地図を開く',
+        alertTitle: '事前確認：出入国・関税', alertBaggageTitle: '手荷物', alertBaggage: '往路 23kg、復路 20kg。充電池とリチウム電池は机内持ち込み必須です。',
+        alertPassportTitle: '書類', alertPassport: 'パスポートの有効期間は 6 か月以上。帰国前に Visit Japan Web を完了しましょう。',
+        alertCustomsTitle: '税関', alertCustoms: '香港では電子タバコや加熱式タバコの持ち込みが厳禁。現金 120 万港元超は申告が必要です。',
+        itineraryTitle: '1日ごとの予定', itineraryHint: 'App Guide', cityPickerLabel: '都市切替', datePickerLabel: '日付切替',
+        day1Tag: 'DAY 1', day1Title1: '香港空港到着・越境移動', day1Sub1: '香港空港到着・越境移動', day1Desc1: '香港航空 HX607 で香港へ到着し、跨境バスまたは送迎車で深圳市内へ直行。荷物運搬の負担を減らせます。',
+        day1Title2: 'チェックイン：深圳アロッタホテル', day1Desc2: '冷房の効いた部屋で休憩し、午後の暑さを避けましょう。', navHotel: 'ホテルへ行く',
+        day1Title3: '水貝珠宝 & 華強北デジタル', day1Desc3: '室内でのショッピング：水貝はアジア最大の宝石卸売市場。続いて華強北で最先端のガジェットを体験します。',
+        day2Tag: 'DAY 2', day2Title1: '巨大屋内スキー体験', day2Desc1: '常温管理された室内で、ウェアとスキー用品を含むチケットで簡単に滑走できます。', navSki: 'スキー場へ行く',
+        day2Title2: '夕食：蜀大侠川渝火鍋', day2Desc2: '高温多雨の気候に最適な本格的な牛脂麻辣火鍋で汗を流し、湿気を吹き飛ばしましょう。',
+        day3Tag: 'DAY 3', day3Title1: '深圳の目をチェック', day3Desc1: '崗廈北駅の未来感あふれる光のドームはサイバーパンク感満載で、写真映え抜群です。',
+        day3Title2: 'ドローン宅配体験', day3Desc2: '深圳図書館付近でスマホから注文し、ドローン配送の実演を体感できます。',
+        day4Tag: 'DAY 4', day4Title1: '香港合和ホテルへ（予定）', day4Desc1: '湾仔の合和ホテルでチェックインまたは荷物預かりをして、軽装で移動します。',
+        day4Title2: 'ロレックス自由選択', day4Desc2: 'ロレックスは予約制が緩和されているため、中環の怡和大厦で気になるモデルをその場で選べます。',
+        day5Tag: 'DAY 5', day5Title1: '帰国便（大湾区航空 HB322）', day5Desc1: '11:55 HKG T2 発、17:25 成田 T2 着。手荷物 20kg まで無料。',
+        day5Title2: '成田で車を受け取り帰宅', day5Desc2: '「みんなのパーキング」で愛車を受け取り、約 9000 円の駐車費用を支払い、買い物袋を抱えて帰宅します。',
+        footerNote: 'Travel notes • モバイル向けに最適 • 事前計画に便利'
+      }
+    };
+
+    const dayMap = {
+      1: { city: 'shenzhen', location: '深圳亚朵酒店', google: 'https://www.google.com/maps/search/?api=1&query=深圳亚朵酒店', amap: 'https://ditu.amap.com/search?query=深圳亚朵酒店' },
+      2: { city: 'shenzhen', location: '深圳世界之窗阿尔卑斯冰雪世界', google: 'https://www.google.com/maps/search/?api=1&query=深圳世界之窗阿尔卑斯冰雪世界', amap: 'https://ditu.amap.com/search?query=深圳世界之窗阿尔卑斯冰雪世界' },
+      3: { city: 'shenzhen', location: '深圳岗厦北地铁站', google: 'https://www.google.com/maps/search/?api=1&query=深圳岗厦北地铁站', amap: 'https://ditu.amap.com/search?query=深圳岗厦北地铁站' },
+      4: { city: 'hongkong', location: '香港湾仔合和中心', google: 'https://www.google.com/maps/search/?api=1&query=香港湾仔合和中心', amap: 'https://ditu.amap.com/search?query=香港湾仔合和中心' },
+      5: { city: 'narita', location: '成田空港 T2', google: 'https://www.google.com/maps/search/?api=1&query=Narita+Airport+Terminal+2', amap: 'https://ditu.amap.com/search?query=成田国际机场T2' }
+    };
+
+    const cityNameMap = { shenzhen: '深圳', hongkong: '香港', narita: '成田' };
+    const tabs = document.querySelectorAll('.tab-link');
+    const cityButtons = document.querySelectorAll('.city-btn');
+    const dateButtons = document.querySelectorAll('.date-btn');
+    const dayCards = document.querySelectorAll('.day-card');
+    const langButtons = document.querySelectorAll('.lang-btn');
+    const textNodes = document.querySelectorAll('[data-i18n]');
+    const mapCta = document.querySelector('.map-cta');
+    const mapPin = document.querySelector('.map-pin span:last-child');
+
+    function applyLanguage(lang) {
+      const pack = translations[lang];
+      if (!pack) return;
+
+      textNodes.forEach((node) => {
+        const key = node.dataset.i18n;
+        if (pack[key]) node.textContent = pack[key];
+      });
+
+      langButtons.forEach((button) => button.classList.toggle('active', button.dataset.lang === lang));
+      document.documentElement.lang = lang === 'ja' ? 'ja' : 'zh-CN';
+    }
+
+    function updateMapState(dayNumber, city) {
+      const target = dayMap[dayNumber] || dayMap[1];
+      const cityLabel = cityNameMap[city] || '深圳';
+      mapPin.textContent = `${cityLabel} / ${target.location}`;
+      mapCta.href = target.google || target.amap;
+      mapCta.textContent = cityLabel === '香港' ? '打开香港地图' : cityLabel === '深圳' ? '打开深圳地图' : '打开成田地图';
+    }
+
+    function refreshFilteredView() {
+      const activeDay = Number(document.querySelector('.date-btn.active')?.dataset.day || 1);
+      const activeCity = document.querySelector('.city-btn.active')?.dataset.city || 'shenzhen';
+
+      dayCards.forEach((card) => {
+        const matchDay = Number(card.dataset.day) === activeDay;
+        const matchCity = card.dataset.city === activeCity;
+        card.style.display = matchDay && matchCity ? 'block' : 'none';
+      });
+
+      updateMapState(activeDay, activeCity);
+    }
+
+    cityButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        cityButtons.forEach((b) => b.classList.toggle('active', b === button));
+        refreshFilteredView();
+      });
+    });
+
+    dateButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        dateButtons.forEach((b) => b.classList.toggle('active', b === button));
+        refreshFilteredView();
+      });
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        tabs.forEach((item) => item.classList.toggle('active', item === tab));
+
+        const target = tab.dataset.target;
+        const areaMap = {
+          overview: document.querySelector('.hero'),
+          plan: document.querySelector('.timeline'),
+          map: document.querySelector('.map-cta'),
+          cost: document.querySelector('.budget-list')
+        };
+
+        if (areaMap[target]) {
+          areaMap[target].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    });
+
+    langButtons.forEach((button) => {
+      button.addEventListener('click', () => applyLanguage(button.dataset.lang));
+    });
+
+    applyLanguage('zh');
+    refreshFilteredView();
+  </script>
+</body>
+</html>
